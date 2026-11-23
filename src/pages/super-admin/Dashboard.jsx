@@ -58,7 +58,7 @@ const SuperAdminDashboard = () => {
         { name: 'Blocked', value: blockedStores, color: STATUS_COLORS.Blocked },
       ])
 
-      // Fetch branches for every store, then orders/refunds for every branch
+      // Get the branches before requesting branch orders and refunds.
       const allBranches = []
       for (const store of allStores) {
         const branches = await branchAPI.getByStoreId(store.id).catch(() => [])
@@ -75,51 +75,47 @@ const SuperAdminDashboard = () => {
       )
       const refunds = refundsArrays.flat()
 
-      const totalSales = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
-      const totalRefunds = refunds.reduce((sum, r) => sum + (r.amount || 0), 0)
+      const totalSales = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0)
+      const totalRefunds = refunds.reduce((sum, refund) => sum + (refund.amount || 0), 0)
 
       setStats({ totalStores, pendingRequests, totalSales, totalRefunds })
 
-      // Sales vs Refunds for the last 12 months
-      // Pin the day to 1 before subtracting months — setMonth() on a date like the
-      // 31st rolls over into the next month for any target month with fewer than
-      // 31 days (Apr/Jun/Sep/Nov/Feb), which produced duplicate/skipped labels.
+      // Start each date on the first to avoid month rollover on days like the 31st.
+      // Include the year in the key so the same month in another year stays separate.
       const now = new Date()
-      // Key by year-month (not just "MMM") so orders from a different year never
-      // collide with the current year's same-named month.
-      const last12Months = Array.from({ length: 12 }, (_, i) => {
-        const date = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1)
-        return { key: format(date, 'yyyy-MM'), label: format(date, 'MMM') }
-      })
-      const salesByMonth = {}
-      const refundsByMonth = {}
-      last12Months.forEach(({ key }) => {
-        salesByMonth[key] = 0
-        refundsByMonth[key] = 0
-      })
-      orders.forEach((order) => {
-        if (order.createdAt) {
-          const key = format(new Date(order.createdAt), 'yyyy-MM')
-          if (salesByMonth.hasOwnProperty(key)) salesByMonth[key] += order.totalAmount || 0
-        }
-      })
-      refunds.forEach((refund) => {
-        if (refund.createdAt) {
-          const key = format(new Date(refund.createdAt), 'yyyy-MM')
-          if (refundsByMonth.hasOwnProperty(key)) refundsByMonth[key] += refund.amount || 0
-        }
-      })
-      setMonthlyData(
-        last12Months.map(({ key, label }) => ({ month: label, sales: salesByMonth[key], refunds: refundsByMonth[key] }))
-      )
+      const months = new Map()
 
-      // Sales by store (top 5)
+      for (let offset = 11; offset >= 0; offset--) {
+        const date = new Date(now.getFullYear(), now.getMonth() - offset, 1)
+        months.set(format(date, 'yyyy-MM'), {
+          month: format(date, 'MMM'),
+          sales: 0,
+          refunds: 0,
+        })
+      }
+
+      for (const order of orders) {
+        if (!order.createdAt) continue
+        const month = months.get(format(new Date(order.createdAt), 'yyyy-MM'))
+        if (month) month.sales += order.totalAmount || 0
+      }
+
+      for (const refund of refunds) {
+        if (!refund.createdAt) continue
+        const month = months.get(format(new Date(refund.createdAt), 'yyyy-MM'))
+        if (month) month.refunds += refund.amount || 0
+      }
+
+      setMonthlyData([...months.values()])
+
+      // Sales by store (top 5).
       const salesByStore = {}
       orders.forEach((order) => {
         const storeId = order.branch?.store?.id
         if (!storeId) return
         salesByStore[storeId] = (salesByStore[storeId] || 0) + (order.totalAmount || 0)
       })
+
       setStoreSalesData(
         Object.entries(salesByStore)
           .map(([storeId, sales]) => {
@@ -130,7 +126,7 @@ const SuperAdminDashboard = () => {
           .slice(0, 5)
       )
 
-      // Top selling products (by quantity), aggregated across every order item
+      // Top selling products by quantity.
       const productTotals = {}
       orders.forEach((order) => {
         (order.orderItems || []).forEach((item) => {
@@ -141,6 +137,7 @@ const SuperAdminDashboard = () => {
           productTotals[name].revenue += (item.price || 0) * (item.quantity || 0)
         })
       })
+
       setTopProducts(
         Object.values(productTotals)
           .sort((a, b) => b.qty - a.qty)
@@ -169,7 +166,6 @@ const SuperAdminDashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
-        {/* Sales Overview chart */}
         <div className="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Sales Overview</h2>
@@ -188,7 +184,6 @@ const SuperAdminDashboard = () => {
           </ResponsiveContainer>
         </div>
 
-        {/* KPI cards */}
         <div className="grid grid-cols-2 gap-4">
           <StatCard
             label="Total Stores"
@@ -222,7 +217,6 @@ const SuperAdminDashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Top selling products */}
         <div className="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-5">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4">Top Selling Products</h2>
           {topProducts.length === 0 ? (
@@ -251,7 +245,6 @@ const SuperAdminDashboard = () => {
           )}
         </div>
 
-        {/* Donuts */}
         <div className="space-y-5">
           <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-5">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-2">Store Status</h3>
@@ -260,7 +253,8 @@ const SuperAdminDashboard = () => {
                 <Pie data={statusData} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={2} dataKey="value">
                   {statusData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
                 </Pie>
-                <Tooltip /><Legend iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+                <Tooltip />
+                <Legend iconSize={8} wrapperStyle={{ fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -275,7 +269,8 @@ const SuperAdminDashboard = () => {
                   <Pie data={storeSalesData} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={2} dataKey="value">
                     {storeSalesData.map((entry, i) => <Cell key={i} fill={STORE_SALES_COLORS[i % STORE_SALES_COLORS.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(value) => `₹${value.toFixed(2)}`} /><Legend iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+                  <Tooltip formatter={(value) => `₹${value.toFixed(2)}`} />
+                  <Legend iconSize={8} wrapperStyle={{ fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
             )}
