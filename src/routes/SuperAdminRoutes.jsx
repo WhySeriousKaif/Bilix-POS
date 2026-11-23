@@ -9,7 +9,7 @@ import ExportsPage from '@/pages/super-admin/exports/ExportsPage'
 import SettingsPage from '@/pages/super-admin/settings/SettingsPage'
 import SalesPage from '@/pages/super-admin/sales/SalesPage'
 import UsersPage from '@/pages/super-admin/users/UsersPage'
-import AssistantPage from '@/pages/shared/AssistantPage'
+import AssistantPage from '@/pages/super-admin/assistant/AssistantPage'
 
 const SuperAdminRoutes = () => {
   return (
@@ -24,7 +24,7 @@ const SuperAdminRoutes = () => {
         <Route path="exports" element={<ExportsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="sales" element={<SalesPage />} />
-        <Route path="assistant" element={<AssistantPage mode="system" />} />
+        <Route path="assistant" element={<AssistantPage />} />
         <Route path="*" element={<Navigate to="/super-admin" replace />} />
       </Routes>
     </SuperAdminLayout>
