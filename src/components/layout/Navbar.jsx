@@ -1,139 +1,114 @@
-import React, { useState, useEffect } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { Menu, X, Sun, Moon } from 'lucide-react'
-import { useTheme } from '@/contexts/ThemeContext'
 
-const NAV_LINKS = [
-  { href: '/#features', label: 'Features' },
-  { href: '/#pricing', label: 'Pricing' },
-  { href: '/#why-us', label: 'Why Us' },
-  { href: '/#testimonials', label: 'Testimonials' },
-  { href: '/#faq', label: 'FAQ' },
-]
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Menu, X, Sun, Moon } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
 
 const Navbar = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const navigate = useNavigate()
-  const { darkMode, toggleTheme } = useTheme()
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 30)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const { darkMode, toggleTheme } = useTheme();
 
   return (
-    <div className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out px-4 sm:px-6 lg:px-8 ${
-      scrolled ? 'pt-3' : 'pt-4'
-    }`}>
-      <header className={`mx-auto flex items-center justify-between transition-all duration-500 ease-in-out border rounded-full ${
-        scrolled
-          ? 'max-w-5xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border-black/10 dark:border-white/15 shadow-2xl py-2.5 px-6'
-          : 'max-w-7xl bg-white/10 dark:bg-black/15 backdrop-blur-sm border-black/10 dark:border-white/20 shadow-md py-3.5 px-8'
-      }`}>
-        {/* Logo / Brand Name: Bilix — 3D Blue B Logo */}
-        <div
-          onClick={() => navigate('/')}
-          className="flex items-center gap-3 cursor-pointer group"
-        >
-          <div className="w-11 h-11 rounded-xl bg-black flex items-center justify-center shadow-xl group-hover:scale-105 transition-all overflow-hidden border border-blue-900/40">
-            <img src="/bilix_logo.png" alt="Bilix" className="w-full h-full object-cover" />
-          </div>
-          <span className="text-2xl font-black tracking-tight text-slate-900 dark:text-white" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div className="fixed top-4 left-0 w-full z-50 px-4">
+
+      <header className="max-w-6xl mx-auto bg-white dark:bg-slate-900 shadow-lg rounded-full px-6 py-3 flex items-center justify-between">
+
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2">
+          <img
+            src="/bilix_logo.png"
+            alt="Bilix"
+            className="w-10 h-10 rounded-lg"
+          />
+          <span className="text-xl font-bold dark:text-white">
             Bilix
           </span>
-        </div>
+        </Link>
 
-        {/* Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8 font-semibold text-sm text-slate-800 dark:text-white">
-          {NAV_LINKS.map((link) => (
-            <a key={link.label} href={link.href} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-              {link.label}
-            </a>
-          ))}
-          <Link to="/contact" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-            Contact Us
-          </Link>
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex gap-6 dark:text-white">
+          <a href="/#features">Features</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/#why-us">Why Us</a>
+          <a href="/#testimonials">Testimonials</a>
+          <a href="/#faq">FAQ</a>
+          {/* link will not load the entire page  */}
+          <Link to="/contact">Contact Us</Link>
         </nav>
 
-        {/* Right Action Buttons */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="p-2.5 rounded-full text-slate-800 dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+        {/* Desktop Buttons */}
+        <div className="hidden md:flex items-center gap-4">
+
+          <button onClick={toggleTheme} className="cursor-pointer">
+            {darkMode ? <Sun /> : <Moon />}
           </button>
-          <button
-            variant="ghost"
-            onClick={() => navigate('/auth/login')}
-            className="hidden sm:flex cursor-pointer font-semibold text-slate-800 dark:text-white hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded-full px-5 text-sm"
-          >
+
+          <button onClick={() => navigate("/auth/login")} className="cursor-pointer">
             Sign In
           </button>
+
           <button
-            onClick={() => navigate('/auth/register')}
-            className="cursor-pointer bg-blue-800 hover:bg-blue-700 text-white rounded-full font-bold text-xs sm:text-sm tracking-wider uppercase px-6 py-2.5 shadow-xl shadow-blue-800/30 hover:scale-105 transition-all"
+            onClick={() => navigate("/auth/register")}
+            className="bg-blue-700 text-white px-4 py-2 rounded-full cursor-pointer"
           >
-            GET FREE DEMO
-          </button>
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden cursor-pointer p-2 text-slate-800 dark:text-white"
-          >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            Get Free Demo
           </button>
         </div>
+
+        {/* Mobile Hamburger */}
+        <button
+          className="md:hidden dark:text-white"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <X /> : <Menu />}
+        </button>
+
       </header>
 
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden mt-2 max-w-6xl mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-black/10 dark:border-white/10 rounded-2xl shadow-xl p-4 space-y-3 text-slate-800 dark:text-slate-200 font-medium">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 hover:text-blue-500 dark:hover:text-blue-400"
-            >
-              {link.label}
-            </a>
-          ))}
-          <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="block py-2 hover:text-blue-500 dark:hover:text-blue-400">
-            Contact Us
-          </Link>
-          <div className="pt-3 border-t border-black/10 dark:border-white/10 flex items-center justify-between gap-2">
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="p-2.5 rounded-full border border-black/10 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
-            <div className="flex flex-1 gap-2">
-              <button
-                variant="outline"
-                onClick={() => { setMobileMenuOpen(false); navigate('/auth/login'); }}
-                className="flex-1 rounded-full border-black/15 dark:border-white/20 text-slate-800 dark:text-white hover:bg-black/5 dark:hover:bg-white/10"
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => { setMobileMenuOpen(false); navigate('/auth/register'); }}
-                className="flex-1 bg-blue-800 hover:bg-blue-700 text-white rounded-full"
-              >
-                GET FREE DEMO
-              </button>
-            </div>
-          </div>
+      {/* Mobile Dropdown */}
+      {menuOpen && (
+        <div className="md:hidden bg-white dark:bg-slate-900 dark:text-white rounded-2xl shadow-lg p-5 mt-2 flex flex-col gap-4">
+
+          <a href="/#features" onClick={() => setMenuOpen(false)}>Features</a>
+          <a href="/#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
+          <a href="/#why-us" onClick={() => setMenuOpen(false)}>Why Us</a>
+          <a href="/#testimonials" onClick={() => setMenuOpen(false)}>Testimonials</a>
+          <a href="/#faq" onClick={() => setMenuOpen(false)}>FAQ</a>
+          <Link to="/contact" onClick={() => setMenuOpen(false)}>Contact Us</Link>
+
+          <hr className="border-gray-300 dark:border-gray-600" />
+
+          <button onClick={toggleTheme} className="flex items-center gap-2">
+            {darkMode ? (
+              <> <Sun size={18} /></>
+            ) : (
+              <><Moon size={18} /></>
+            )}
+          </button>
+
+          <button onClick={() => {
+            setMenuOpen(false);
+            navigate("/auth/login");
+          }}>
+            Sign In
+          </button>
+
+          <button
+            onClick={() => {
+              setMenuOpen(false);
+              navigate("/auth/register");
+            }}
+            className="bg-blue-700 text-white p-2 rounded-full"
+          >
+            Get Free Demo
+          </button>
+
         </div>
       )}
-    </div>
-  )
-}
 
-export default Navbar
+    </div>
+  );
+};
+
+export default Navbar;
